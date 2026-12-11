@@ -1,0 +1,99 @@
+% le caratteristiche richieste dall'università sono elencate qui: https://stem.elearning.unipd.it/mod/book/view.php?id=234&chapterid=46#modalita
+% 12pt: font richiesto dall'università
+% twoside: i margini interni ed esterni sono scambiati per le pagine "a sinistra" e "a destra"
+% openright: i capitoli cominciano in pagine dispari ("a destra")
+% extreport: supporta 12pt
+\documentclass[12pt,a4paper,twoside,openright]{extreport}
+
+\usepackage{amsmath}                            % per avere più controllo sulle equazioni 
+\usepackage{csquotes}                           % per le citazioni
+\usepackage{enumitem}                           % per avere più controllo sulle enumerazioni
+\usepackage{amssymb}
+\usepackage[
+    a4paper,
+    top=2cm,bottom=2cm,
+    outer=2cm,inner=3cm,
+    includeheadfoot
+]{geometry}                                     % margini richiesti dall'università
+\usepackage{graphicx}                           % per le immagini
+\usepackage{icomma}                             % per separare le cifre decimali con una virgola
+\usepackage{fvextra}                            % per gli esempi di input testuale
+\usepackage[a-1a]{pdfx}                         % formato richiesto dall'università
+\usepackage[output-decimal-marker={,}]{siunitx} % per le unità di misura
+\usepackage{subcaption}                         % per le sottodidascalie
+\usepackage{float}                               % posizionamento delle figure con [H]
+\usepackage{csvsimple}
+\usepackage{longtable}      % per andare su più pagine
+\usepackage{booktabs}
+
+
+
+\usepackage[italian]{babel}
+\selectlanguage{italian}
+
+\usepackage[backend=biber,style=ieee]{biblatex}
+\bibliography{bibliografia}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman} % carattere richiesto dall'università
+
+\usepackage{setspace}
+\onehalfspacing % interlinea richiesta dall'università
+
+\sloppy % per evitare che il testo in \verb finisca oltre i margini
+
+% questi valori vengono usati nella composizione del frontespizio
+\title{Esperimenti di Programmazione Lineare Intera per il Timetabling Accademico}
+\author{Calzavara Mattia}
+\date{22/9/2025}
+\newcommand{\supervisor}{Prof. Salvagnin Domenico}
+\newcommand{\citewithtitle}[1]{%
+  \cite{#1} (\textit{\citetitle{#1}})%
+}
+\begin{document}
+    \pagenumbering{roman}
+    \pagestyle{empty} % per le prime pagine, non mostrare il numero di pagina
+
+    \input{Capitoli/frontespizio}
+    \cleardoublepage
+    
+    \input{Capitoli/dedica}
+
+    \cleardoublepage
+    \pagestyle{plain} % comincia a mostrare il numero di pagina
+
+    % NOTA: l'ambiente \abstract rimuove il numero della pagina e resetta il contatore delle pagine. 
+        \chapter*{Sommario}
+    In questa tesi affrontiamo il problema del timetabling accademico tramite l’uso della programmazione lineare intera. Viene proposto un modello matematico che formalizza i vincoli rigidi necessari per garantire la correttezza dell’orario (assenza di sovrapposizioni, disponibilità delle risorse, vincoli di capienza, ecc.) e integra vincoli flessibili (soft constraints) per modellare preferenze come la distribuzione delle lezioni nel corso della settimana o l’assegnazione di aule specifiche. Il modello è stato implementato utilizzando il linguaggio Python e la libreria PySCIPOpt, interfacciata con un risolutore MIP. Vengono infine presentati i risultati sperimentali su diverse istanze di test, analizzando le prestazioni del modello in termini di qualità delle soluzioni, tempi di calcolo e dimensione dell'albero di risoluzione.
+    \cleardoublepage
+
+    \tableofcontents
+    \cleardoublepage
+    
+    \listoffigures
+    \cleardoublepage % per assicurarsi che la numerazione araba cominci col primo capitolo
+    
+    \pagenumbering{arabic}
+
+    \input{Capitoli/1-introduzione}
+    \cleardoublepage
+
+    \input{Capitoli/2-teoria}
+    \cleardoublepage
+
+    \input{Capitoli/3-Progetto}
+    \cleardoublepage
+
+    \input{Capitoli/4-modello}
+    \cleardoublepage
+
+    
+    \input{Capitoli/5-sperimentazioni}
+    \cleardoublepage
+
+    \input{Capitoli/6-conclusioni}
+    \cleardoublepage
+    \input{Capitoli/ringraziamenti}
+    \cleardoublepage
+    \printbibliography[heading=bibintoc]
+\end{document}

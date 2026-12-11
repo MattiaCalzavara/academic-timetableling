@@ -1,0 +1,58 @@
+\chapter{Progetto}
+Il progetto si basa sulle pubblicazioni del professor Joshua S.Friedman\cite{friedman2017automatedtimetablingsmallcolleges}, della professoressa Sara Ceschia\cite{CESCHIA20231}  ed i dati ad essi allegati. In alcuni casi si è preso la decisione di eliminare determinate caratteristiche in quanto considerate superflue o non pertinenti, mentre in altri casi si sono aggiunte particolarità.\\
+Si tenga presente che il modello, di cui poi si enuncerà la struttura, è stato definito cercando di tenere a mente le possibili esigenze di un dipartimento universitario, in particolare del dipartimento di ingegneria dell'informazione dell'università di Padova.\\
+In seguito si trovano descritte le entità (orari e risorse)  su cui si andrà poi a modellare il problema.
+
+\section{Giorni e Orari}
+Ogni intervallo temporale lavorativo è definito da due indici: \(d\) per il giorno e \(t\) per la fascia oraria. Quindi la coppia \((1,2)\) indica il secondo intervallo del lunedì nel caso di una suddivisione settimanale dello scheduling.\\ 
+La durata di questi, ovvero la corrispondenza tra intervallo e minuti reali, non è d'interesse perchè questi definiscono in quante parti va diviso il tempo di lavoro e d'insegnamento. Nel caso del DEI dell'università di Padova si considera un intervallo temporale equivalente a 2 ore in quanto tutte le lezioni sono erogate a coppie di ore accademiche.
+\section{Stanze}
+Ad ogni stanza generica \(r\) è associato:
+\begin{itemize}
+    \item Numero Identificativo \textbf{number}(\(r\))
+    \item Capacità \textbf{cap}(\(r\)) indica il numero di studenti massimo per l'aula
+    \item Tipo \textbf{type}(\(r\)) che può servire ad identificare stanze come laboratori
+\end{itemize}
+
+
+
+\section{Professori}
+Ogni professore \(p\) ha associato:
+\begin{itemize}
+    \item Nome Identificativo \textbf{name}(\(p\))
+    \item Matrice delle Disponibilità \textbf{avail}(\(p\)) di cardinalità \(\lvert D\rvert \times \lvert T\rvert\), dove l'elemento alle coordinate \(d\),\(t\) ha valore 1 se il professore non ha impegni, altrimenti vengono assegnati valori da 0 a -2 in base alla gravità dell'impegno.
+\end{itemize}
+
+\section{Corsi}
+Definendo \(c\) un corso di studio generico, ognuno di essi ha associato:
+\begin{itemize}
+    \item Nome Identificativo \textbf{name}(\(c\))
+    \item Numero di ore (intervalli temporali) settimanali \textbf{periods}(\(c\))
+    \item Numero di Giorni minimo su cui spargere l'insegnamento \textbf{spread\textunderscore in}(\(c\))
+\end{itemize}
+
+\section{Gruppi}
+Un gruppo rappresenta un insieme di studenti con lo stesso curriculum, i quali necessitano tutti di seguire gli stessi corsi.
+Chiamiamo quindi \(g\) un gruppo generico caratterizzato da:
+\begin{itemize}
+    \item Identificativo univoco \textbf{id}(\(g\))
+    \item Dimensione del gruppo \textbf{size}(\(g\))
+    \item Insieme dei corsi \(C_g\)
+\end{itemize}
+Da notare come ogni gruppo debba avere un curriculum differente e che, se i limiti di capacità (descritti nel prossimo capitolo) lo permettono, studenti appartenenti a gruppi differenti possono tenere lezioni assieme.
+Per la natura del nostro problema e per semplicità consideriamo i suddetti gruppi indivisibili.
+
+\section{Sezioni}
+Definiamo infine una sezione generica \(s\), si tratta di un oggetto astratto che rappresenta ciò che effettivamente viene fissato e programmato nell'orario, paragonabile alle lezioni del corso tenute da un professore in cui presenziano degli studenti. \\
+Ogni sezione ha associata i seguenti elementi:
+\begin{itemize}
+    \item Professore \textbf{prof}(\(s\)), che insegna
+    \item Corso \(\pi(s)\) da cui vengono erogati gli insegnamenti
+    \item Numero di ore settimanali \textbf{periods}(\(s\)) (=periods(\(\pi(c)\))
+    \item Capacità \textbf{cap}(\(s\)), indica il numero massimo di studenti ammessi
+    \item Tipo di stanza \textbf{type}(\(s\)), usato per esplicitare se le lezioni devono essere tenute in aule particolari come laboratori
+    \item Vincolo stanza \textbf{room\textunderscore constraint}(\(s\)), per indicare una preferenza per una specifica stanza
+    \item Orari obbligatori \textbf{mandate}(\(s\)), lista di orari in cui la sezione deve per forza avere lezione
+\end{itemize}
+
+

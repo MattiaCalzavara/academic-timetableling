@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+/Tesi/build/
+scip.log
+model_log.txt

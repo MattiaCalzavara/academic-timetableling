@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="La tesi di Mattia Calzavara sulla costruzione di orari accademici con la programmazione lineare intera. Testo integrale, modello e risultati.">
+  <title>Timetabling accademico · Mattia Calzavara</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <header><span>Università degli Studi di Padova</span><span>Ingegneria Informatica</span></header>
+  <main>
+    <p class="meta">Tesi di laurea triennale · A.A. 2024–2025</p>
+    <h1>Esperimenti di Programmazione Lineare Intera per il Timetabling Accademico</h1>
+    <p class="byline">Mattia Calzavara <span>Relatore · Prof. Domenico Salvagnin</span></p>
+    <nav aria-label="Materiali della tesi">
+      <a class="pdf" href="tesi.pdf">Leggi la tesi <small>PDF · 46 pagine</small></a>
+      <a href="https://github.com/MattiaCalzavara/academic-timetableling">Codice su GitHub</a>
+    </nav>
+    <section>
+      <h2>Il problema</h2>
+      <p>Come si assegnano le lezioni ad aule e fasce orarie quando più corsi condividono docenti e studenti? Il modello impone il rispetto delle capienze e l’assenza di sovrapposizioni. Tra gli orari ammissibili, SCIP cerca quello con la penalità più bassa per le indisponibilità dei docenti, le preferenze d’aula e la distribuzione delle lezioni nella settimana.</p>
+    </section>
+    <section>
+      <h2>Risultati sperimentali</h2>
+      <p>Esito delle 49 istanze analizzate nella tesi, con un limite di un’ora per istanza.</p>
+      <dl class="results">
+        <div><dt>Ottimo dimostrato</dt><dd>38</dd></div>
+        <div><dt>Inammissibili</dt><dd>7</dd></div>
+        <div><dt>Limite di tempo</dt><dd>4</dd></div>
+      </dl>
+      <a href="https://github.com/MattiaCalzavara/academic-timetableling/blob/main/Tesi/Capitoli/excell/tab3.csv">Consulta i risultati per istanza (CSV)</a>
+    </section>
+  </main>
+  <footer>Dipartimento di Ingegneria dell’Informazione · 22 settembre 2025</footer>
+</body>
+</html>

@@ -1,0 +1,344 @@
+
+\chapter{Formulazione del Modello}
+
+Di seguito sono riportati la formulazione di insiemi, variabili e vincoli usati nel modello matematico.\\
+
+Sono state inoltre definite delle variabili globali per delineare i parametri del modello:\\
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item \( \boldsymbol{\mathrm{Lav}}_d \) rappresenta il numero di giorni lavorativi.
+  \item \( \boldsymbol{\mathrm{Lav}}_h \) rappresenta il numero di ore lavorative disponibili ogni giorno.
+  \item \( \boldsymbol{M} \) anche detto "Big M" rappresenta un numero sufficientemente grande da rendere un vincolo non restrittivo quando necessario.
+
+\end{itemize}
+
+
+
+\section{Insiemi}
+\begin{itemize}
+    \item Sia \( D \) l'insieme dei giorni lavorativi:
+        \[
+            D = \{\, d \in \mathbb{N} \mid 0 \leq d < \boldsymbol{\mathrm{Lav}}_d \,\}
+        \]
+    \item Sia \( T \) l'insieme degli slot orari giornalieri:
+          \[
+              T = \{\, t \in \mathbb{N} \mid 0 \leq t < \boldsymbol{\mathrm{Lav}}_h \,\}
+          \]
+    \item Sia \( P \) l'insieme di tutti i professori
+    \item Sia \( C \) l'insieme di tutti i corsi
+    \item Sia \( S \) l'insieme di tutte le sezioni
+    \item Sia \( R \) l'insieme di tutte le stanze 
+    \item Sia \( G \) l'insieme di tutti i gruppi
+                  
+\end{itemize}
+Sono stati inoltre creati i seguenti insiemi al fine di ridurre la complessità di ricerca nell'elaborazione.
+\begin{itemize}
+    \item Sia \(Y\) il seguente insieme:
+        \[
+            Y = \{\, (s, d, t, r) \mid s \in S,\, d \in D,\, t \in T,\, r \in R,\, \mathrm{type}(s) = \mathrm{type}(r),\, \mathrm{cap}(s) \leq \mathrm{cap}(r) \,\}
+        \]
+        Si prendono in considerazione solo le stanze appropriate rispetto alle sezioni\\
+    \item Sia \(W\) il seguente insieme:
+        \[
+            W = \{\, (g, s) \mid g \in G,\, s \in S,\, \pi(s) \in C_g \,\}
+        \]
+        Si considerano solo le sezioni il cui insegnamento è nel curriculum di g\\
+        
+\end{itemize}
+
+
+\section{Variabili}
+Tutte le variabili dichiarate sono binarie.\\
+Si dividono in variabili principali, usate per i vincoli rigidi, e variabili di supporto per gli altri vincoli morbidi. \\
+
+
+\subsection{Variabili Principali}
+    \begin{enumerate}
+        \item 
+        Per tenere traccia della programmazione delle sezioni:
+        \[
+            \begin{aligned}
+            z_{sdtr} &= 
+            \begin{cases}
+            1 & \text{se la sezione } s \text{ è programmata nel giorno } d, \text{ all’ora } t, \text{ nella stanza } r \\
+            0 & \text{altrimenti}
+            \end{cases} \\
+            &\quad \forall (s, d, t, r) \in Y
+            \end{aligned}
+        \]
+
+        \item 
+            Per tenere traccia dell'occupazione temporale dei professori:
+            \[
+                w_{pdt} =
+                \begin{cases}
+                1 & \text{se il professore } p \text{ è programmato nel giorno } d \text{ all’ora } t \\
+                0 & \text{altrimenti}
+                \end{cases}
+                \quad \forall\, (p, d, t) \in P \times D \times T
+            \]
+        \item 
+            Per tenere traccia di quale gruppo sia assegnato a quale sezione:
+            \[
+                x_{gs} =
+                \begin{cases}
+                1 & \text{se il gruppo } g \text{ è assegnato alla sezione } s \\
+                0 & \text{altrimenti}
+                \end{cases}
+                \quad \forall\, (g, s) \in G \times S
+            \]
+        \item 
+            Per tenere traccia della programmazione temporale dei gruppi rispetto alle sezioni:
+            \[
+                \begin{aligned}
+                u_{gdts} &= 
+                \begin{cases}
+                1 & \text{se il gruppo } g \text{ è programmato nel giorno } d, \text{ all’ora } t, \text{ nella sezione } s \\
+                0 & \text{altrimenti}
+                \end{cases} \\
+                &\quad \forall (g, d, t, s) \in G \times D \times T \times S
+                \end{aligned}
+            \]
+
+        \item 
+            Per tenere traccia del numero di giorni in cui è sparsa una sezione:
+            \[
+                \mathit{day\_used}_{sd} =
+                \begin{cases}
+                1 & \text{se la sezione } s \text{ è programmata nel giorno } d \\
+                0 & \text{altrimenti}
+                \end{cases}
+                \quad \forall\, (s, d) \in S \times D
+                \]
+
+    \end{enumerate}
+
+\subsection{Variabili di Supporto}
+    Nel modello vengono usate per permettere di rilassare certi vincoli che altrimenti sarebbero rigidi.
+    \begin{enumerate}
+        
+         \item A funzione del vincolo 4.3.2.1:
+            \[
+                \begin{aligned}
+                t0_{pdt} &=
+                \begin{cases}
+                1 & \text{se il professore } p \text{ è programmato nel giorno } d \text{ ed ora } t \text{ nonostante non sia disponibile} \\
+                0 & \text{altrimenti}
+                \end{cases} \\
+                &\forall\, (p, d, t) \in P \times D \times T \text{ con } \text{avail}(p)_{dt} \leq 0
+                \end{aligned}
+            \]
+        \item A funzione del vincolo 4.3.2.2
+        \[
+            t4_{pd} = \begin{cases}
+            1 & \text{se il professore } p \text{ è programmato nel giorno } d \\
+            0 & \text{altrimenti}
+            \end{cases} \quad \forall (p, d) \in P \times D
+        \]
+       
+
+
+
+        \item A funzione del vincolo 4.3.2.3
+            \[
+            \begin{aligned}
+            t1_{sdt} &=
+            \begin{cases}
+            1 & \text{se la richiesta di stanza per la sezione } s \text{ non è rispettata nel giorno } d \text{ all’ora } t \\
+            0 & \text{altrimenti}
+            \end{cases} \\
+            &\quad \forall (s, d, t) \in S \times D \times T : \text{room\_constraint}(s) \neq \emptyset
+            \end{aligned}
+            \]
+
+        \item A funzione del vincolo 4.3.2.4
+            
+            \[
+                \mathit{violates\_days}_s =
+                \begin{cases}
+                1 & \text{se la sezione } s \text{ viola il vincolo sui giorni sparsi} \\
+                0 & \text{altrimenti}
+                \end{cases}
+                \quad \forall s \in S
+            \]
+
+
+
+
+
+        
+    \end{enumerate}
+    
+\section{Vincoli}
+\subsection{Vincoli Rigidi}
+    \begin{enumerate}
+         \item Ogni sezione \( s \) deve essere programmata esattamente per \( \text{periods}(s) \) slot orari alla settimana.
+            \[
+            \forall\, s \in S, \quad
+            \sum_{\substack{(d, t, r) \in D \times T \times R: \\ (s, d, t, r) \in Y}} z_{sdtr} = \text{periods}(s)
+            \]   
+        \item 
+            In ogni giorno \( d \), ora \( t \) e stanza \( r \), al più una sezione può essere assegnata (una sola lezione per stanza alla volta).
+                \[
+                \forall\, (d, t, r) \in D \times T \times R, \quad
+                \sum_{\substack{s \in S: \\ (s, d, t, r) \in Y}} z_{sdtr} \leq 1
+                \]
+
+        \item 
+            Ogni sezione \( s \) (con giorno \( d \) e ora \( t \) preassegnati) deve essere programmata esattamente nello slot temporale \( d \),\( t \).
+            \[
+            \forall\, (s, d, t) \in S \times D \times T : (d, t) \in \text{mandate}(s), \quad
+            \sum_{\substack{r \in R: \\ (s, d, t, r) \in Y}} z_{sdtr} = 1
+            \]
+        \item 
+            Ogni professore \( p \) può insegnare al massimo una sezione alla volta e deve essere assegnato ogni volta che una sua sezione è programmata.
+            
+            \[
+            \forall\, (p, d, t) \in P \times D \times T, \quad
+            \sum_{\substack{s \in S,\, r \in R: \\ (s, d, t, r) \in Y \\ \textbf{prof}(s) = p}} z_{sdtr} = w_{pdt}
+            \]
+            Le collisioni sono evitate grazie al fatto che \(w_{pdt}\) è binaria.
+
+        \item 
+            Ogni gruppo \( g \in G \), per ogni corso \( c \in \mathcal{C}_g \), deve essere assegnato esattamente a una sezione che insegna il corso \( c \).
+            \[
+            \forall\, g \in G,\, \forall\, c \in \mathcal{C}_g, \quad
+            \sum_{\substack{s \in S: \\ \pi(s) = c}} x_{gs} = 1
+            \]
+
+        \item 
+            Ogni gruppo \( g \in G \), per ogni sezione \( s \in S \) a cui è assegnato, deve frequentare esattamente \( \text{periods}(s) \) slot orari, senza sovrapposizioni.
+            \[
+            \forall\, (g, s) \in W, \quad
+            \sum_{(d,t) \in D\times T} u_{gdts} = \text{periods}(s) \cdot x_{gs}
+            \]
+
+        \item 
+            Se il gruppo \( g \in G \) è iscritto alla sezione \( s \in S \), allora deve riservare nel proprio orario tutti gli slot in cui la sezione è programmata.
+            \[
+            \forall\, (g, d, s, t) \in G\times D\times S\times T:(g,s) \in W, \quad
+            \sum_{r \in R : (s, d, t, r) \in Y} z_{sdtr} \leq u_{gdts} + (1 - x_{gs})
+            \]
+
+        \item 
+            Ogni gruppo \( g \in G \) deve essere assegnato esattamente al numero totale di ore richiesti dai corsi del proprio piano di studi.
+            \[
+            \forall\, g \in G, \quad
+            \sum_{\substack{d \in D,\, t \in T,\, s \in S \\ (g, s) \in W}} u_{gdts} = \sum_{c \in C_g} \text{periods}(c)
+            \]
+        \item 
+            Ogni gruppo \( g \in G \) può frequentare al più una sezione alla volta, in ogni giorno \( d \in D \) e intervallo orario \( t \in T \).
+            \[
+            \forall\, (g,d,t) \in G\times D \times T, \quad
+            \sum_{\substack{s \in S: \\ (g, s) \in W}} u_{gdts} \leq 1
+            \]
+        \item 
+            Per ogni sezione \( s \in S \), il numero totale di studenti iscritti non deve superare la capacità della sezione stessa.
+            \[
+            \forall\, s \in S, \quad 
+            \sum_{\substack{g \in G: \\ (g, s) \in W}} x_{gs} \cdot \text{size}(g) \leq \text{cap}(s)
+            \]
+
+        \item 
+            Per ogni \( s \in S,\, d \in D,\, t \in T \), la sezione \( s \) può essere programmata in massimo una stanza.
+            \[
+            \forall\, (s,d,t) \in S\times D\times T, \quad 
+            \sum_{\substack{r \in R: \\ (s, d, t, r) \in Y}} z_{sdtr} \leq 1
+            \]
+        \item 
+           I vincoli seguenti servono da collegamento logico tra \( \mathit{z}_{sdtr}  \) e \( \mathit{day\_used}_{sd}  \).\\
+            Ogni volta che una sezione \( s \) è programmata almeno una volta nel giorno \( d \), la variabile \( \mathit{day\_used}_{sd} \) deve essere attiva (cioè uguale a 1):
+            \[
+            \begin{aligned}
+            \forall s \in S,\ d \in D &&
+            \sum_{\substack{t \in T,\, r \in R: \\ (s, d, t, r) \in Y}} z_{sdtr} &\leq M \cdot \mathit{day\_used}_{sd} 
+            \quad 
+            \end{aligned}
+            \]
+            
+            Viceversa, se \( \mathit{day\_used}_{sd} = 1 \), allora almeno una variabile \( z_{sdtr} \) deve essere attiva, quindi la sezione deve essere effettivamente programmata in quel giorno:
+            \[
+            \begin{aligned}
+            \forall s \in S,\ d \in D &&
+            \mathit{day\_used}_{sd} &\leq \sum_{\substack{t \in T,\, r \in R: \\ (s, d, t, r) \in Y}} z_{sdtr}
+            \quad 
+            \end{aligned}
+            \]
+
+        
+    \end{enumerate}
+    
+        
+
+
+\subsection{Vincoli Morbidi}
+
+    \begin{enumerate}
+        \item 
+            Se un professore non è disponibile in un certo giorno e orario, non può essere programmato in quell'intervallo, a meno che non si attivi una penalità ( variabile \( t0_{pdt} \)).
+
+            \[
+            \begin{aligned}
+            &\forall (p,d,t) \in P \times D \times T : \text{avail}(p)_{dt} \leq 0, 
+            &w_{pdt} \leq t0_{pdt}
+            \end{aligned}
+            \]
+        \item 
+
+            Un professore non può insegnare sia alla prima che all’ultima ora nello stesso giorno, a meno che non sia attivata una penalità (variabile \( t4_{pd} \)):
+    
+            \[
+            \begin{aligned}
+             \forall p \in P,\ d \in D &&
+            w_{p,d,0} + w_{p,d,(|T|-1)} &\leq 1 + t4_{pd}
+            \quad 
+            \end{aligned}
+            \]
+
+        
+
+        \item 
+            Ogni sezione \(s\) che ha una stanza preferita deve essere penalizzata se viene programmata in una stanza diversa.
+
+            \[
+            \begin{aligned}
+               \forall (s,d,t) \in S\times D\times T: \text{room\_constraint}(s) \neq \emptyset,&&
+            t1_{s,d,t} = \sum_{\substack{r \in R :\\ r \ne \text{room\_constraint}(s)}} z_{s,d,t,r} 
+            \end{aligned}
+            \]
+
+        \item 
+            
+            Se una sezione è programmata in più giorni rispetto al limite stabilito da \(spread\_in\)(s), si attiva la variabile \( violates\_days\)
+
+
+            \[
+            \begin{aligned}
+            \forall s \in S: \quad \text{spread\_in}(s) - \sum_{d \in D} \mathit{day\_used}_{sd} &\leq M \cdot \mathit{violates\_days}_s
+            \end{aligned}
+            \]
+            
+            
+    \end{enumerate}
+\subsection{Funzione Obiettivo}
+    La seguente è una funzione da minimizzare composta dalle variabili ausiliarie sopra enunciate che rappresentano le violazioni dei vincoli deboli.\\
+    Di seguito vengono dichiarate delle costanti da moltiplicare ad ogni rispettiva variabile al fine di far pesare più una rispetto ad un'altra:
+    
+    \begin{itemize}
+    \item \texttt{c} usata nel vincolo della disponibilità dei professori (4.3.2.1)
+    \item \texttt{d4} usata nel vincolo della mutua esclusione delle ore lavorative estreme della giornata (4.3.2.2)
+    \item \texttt{c\_room} usata nel vincolo sulla preferenza della stanza (4.3.2.3)
+    \item \texttt{c\_spread} usata nel vincolo sulla sparsità delle lezioni (4.3.2.4)
+\end{itemize}
+
+    \begin{align*}
+    \text{Funzione obiettivo} =\; 
+    & \sum_{\substack{(p,d,t) \in P \times D \times T \\ \text{avail}_{p,d,t} \leq 0}} 
+        c \cdot \left( -\text{avail(p)}_{d,t} \right) \cdot t0_{p,d,t} \\
+    & + d4 \cdot \sum_{(p,d) \in P \times D} t4_{p,d} \\
+    & + c_{\text{room}} \cdot 
+        \sum_{\substack{(s,d,t) \in S \times D \times T \\ \text{room\_constraint}(s) \ne \emptyset}} 
+        t1_{s,d,t} \\
+    & + c_{\text{spread}} \cdot \sum_{s \in S} \text{violates\_days}_s
+    \end{align*}
+    
+    

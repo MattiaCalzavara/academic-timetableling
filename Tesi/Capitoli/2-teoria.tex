@@ -1,0 +1,149 @@
+\chapter{Teoria}
+\section{La Programmazione Lineare Intera}
+\label{sec:pli}
+
+La \emph{Programmazione Lineare} (PL) \cite{salvagnin2018intro} è la branca della ricerca operativa che studia modelli di ottimizzazione nei quali la funzione obiettivo e i vincoli, in numero finito, sono espressi in forma lineare. Un problema di PL può essere scritto nella forma compatta
+\begin{equation}
+\begin{aligned}
+    & \min\; c^{T}x \\
+    & a_i^{T} x \ \sim\ b_i, \quad i = 1,\dots,m, \\
+    & l_j \le x_j \le u_j, \quad j = 1,\dots,n,
+\end{aligned}
+\end{equation}
+dove $\sim\in\{\le,\ge,=\}$, $l_j\in\mathbb{R}\cup\{-\infty\}$ e $u_j\in\mathbb{R}\cup\{+\infty\}$. Pertanto ciascuna variabile $x_j$ è definita su un intervallo di $\mathbb{R}$.
+
+La \emph{Programmazione Lineare Intera} (PLI o, in inglese, MIP) \cite{salvagnin2018intro} è una particolare classe di problemi di PL nella quale alcune (o tutte) le variabili sono vincolate ad assumere valori interi. Una formulazione generale del problema MIP è:
+\begin{equation}
+\begin{aligned}
+    & \min\; c^{T}x \\
+    & a_i^{T} x \ \sim\ b_i, \quad i = 1,\dots,m, \\
+    & l_j \le x_j \le u_j, \quad j = 1,\dots,n, \\
+    & x_j \in \mathbb{Z} \quad \forall j\in J \subseteq N=\{1,\dots,n\}.
+\end{aligned}
+\end{equation}
+Se $J=\varnothing$ il problema è un semplice problema di PL; se $J=N$ si parla di \emph{programmazione lineare intera pura}; altrimenti si parla di \emph{programmazione lineare intera mista}. Variabili binarie si ottengono imponendo $x_j\in\{0,1\}$ per gli indici desiderati.
+
+\medskip
+
+Dal punto di vista computazionale, la presenza del vincolo di interezza rende i problemi MIP tipicamente molto più difficili da risolvere rispetto ai corrispondenti rilassamenti lineari; nella pratica si adottano tecniche che combinano rilassamenti, enumerazione intelligente e metodi di potatura. Una famiglia di metodi centrale è l'algoritmo \emph{branch-and-bound} (B\&B)\cite{salvagnin2020mip}, il cui principio è il seguente:
+
+\begin{enumerate}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item \textbf{Bounding:} si risolve un rilassamento (tipicamente il rilassamento lineare ottenuto rimuovendo i vincoli di integrità) del problema (o di un sottoproblema). La soluzione del rilassamento fornisce un lower bound per il valore ottimo del sottoproblema.
+  \item \textbf{Branching:} se la soluzione del rilassamento non è ammissibile per il problema intero, si sceglie una regola di separazione che suddivide lo spazio delle soluzioni in sottoregioni (es. per una variabile frazionaria $x_j^\ast$ si può partizionare con $x_j\le\lfloor x_j^\ast\rfloor$ oppure $x_j\ge\lceil x_j^\ast\rceil$) e si generano i figli (sottoproblemi).
+  \item \textbf{Pruning:} si aggiorna l'upper bound (incumbent) se si è trovata una soluzione migliore altrimenti si scartano sia i sottoproblemi il cui risultato del rilassamento ha un lower bound maggiore o uguale all'attuale incumbent, sia quelli infeasibili.
+  \item Si itera fino a che non rimangono sottoproblemi da esplorare: l'incumbent finale è ottimale. 
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=14cm]{Immagini/beb.png}
+    \caption{Ricerca ad albero di un algoritmo B\&B}
+\end{figure}
+
+Questo schema garantisce correttezza ed efficienza nella pratica quando il rilassamento fornisce bound utili e quando si adottano strategie efficaci di branching e selezione dei nodi.
+
+\medskip
+
+Per migliorare la qualità dei bound forniti dal rilassamento lineare si utilizzano tecniche di \emph{piani di taglio} (cutting planes): si aggiungono disuguaglianze valide per l'inviluppo convesso delle soluzioni intere che sono violate dalla soluzione frazionaria del rilassamento, rafforzando così la formulazione. L'integrazione sistematica di generatione di piani di taglio all'interno dell'algoritmo B\&B dà origine ai metodi noti come \emph{branch-and-cut} (B\&C) \cite{salvagnin2020mip}. I vantaggi principali sono:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item possibilità di ottenere soluzioni intere del rilassamento in nodi dell'albero (riducendo necessità di branching);
+  \item ottenimento di lower bound più stretti e quindi potatura più efficace.
+\end{itemize}
+Il passaggio critico è il problema di separazione: dato un punto frazionario $x^{\ast}$, trovare (se esiste) una disuguaglianza $\alpha^{T}x\le \alpha_0$ valida per l'insieme delle soluzioni intere ma violata da $x^{\ast}$. L'algoritmo B\&C alterna iterativamente risoluzione del rilassamento, generazione di tagli e branching secondo necessità. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=14cm]{Immagini/cuttingplanes.png}
+    \caption{Rafforzamento di un rilassamento mediante piani di taglio}
+\end{figure}
+\medskip
+
+Infine, va sottolineato che l'efficacia pratica nella risoluzione dei MIP dipende fortemente da:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item la qualità della modellazione (scelta delle variabili, formulazioni alternative e uso accorto di costanti); 
+  \item il presolving e le tecniche euristiche per trovare buoni incumbent iniziali;
+  \item la combinazione di cutting planes, strategie di branching e politiche di selezione dei nodi adottate dal risolutore. 
+\end{itemize}
+\section{Il problema dell'Educational Timetabling}
+Il problema dell'educational timetabeling consiste nel creare una combinazione di assegnazioni tra persone, come studenti ed insegnanti, e risorse, sia fisiche che temporali secondo dei vincoli variabili.\\
+Questa definizione piuttosto astratta si deve adattare a diverse situazioni che differiscono sia dalla natura dell'istituto a cui si sta facendo riferimento, sia da ciò che le assegnazioni rappresentano (lezioni, esami, laboratori, ecc...).\\
+Prima di proseguire è necessario introdurre una tassonomia al fine di evitare ambiguità:
+\begin{itemize}
+    \item \textbf{Orari}: l'intervallo di tempo su cui programmare è diviso in giorni che a loro volta sono divisi in fasce orarie
+    \item \textbf{Eventi}: è un incontro tra degli studenti e degli insegnanti in un determinato ambiente scolastico.
+    \item \textbf{Risorse}: considereremo tre tipi di risorse principali: studenti, insegnanti e stanze, che possono essere sia aule normali, sia laboratori. 
+    \item \textbf{Vincoli}: Si dividono in rigidi e morbidi: i primi devono essere sempre rispettati mentre per i secondi si assegna una penalità a ciascuno di essi che influisce su una funzione obiettivo.
+\end{itemize}
+In letteratura si identificano tre sottoproblemi standard che riescono a coprire la maggior parte dei casi d'applicazione.
+\subsection{High-School Timetabling}
+La programmazione oraria di scuole superiori è stata oggetto di studio da parte di alcuni professori dell'Università di Twente\cite{Post2012} i quali hanno delineato una formulazione chiamata "\textbf{XHSTT}". È stata proposta con l’obiettivo di creare un modello unificato ed espressivo per affrontare i problemi di pianificazione oraria nelle scuole superiori.\\ A differenza di altre formulazioni più semplificate, XHSTT cerca di includere tutte le caratteristiche reali riscontrabili nei sistemi scolastici.\\
+Il modello è complesso e flessibile e si basa su tre entità fondamentali:
+
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Tempi
+  \item Risorse (studenti, classi, insegnanti, aule)
+  \item Eventi
+\end{itemize}
+
+Per ciascuna di queste entità è possibile definire insiemi di elementi atomici e utilizzarli per esprimere vincoli e obiettivi complessi.\\
+XHSTT prevede 15 tipi di vincoli diversi, che possono essere sia hard che soft. I vincoli includono, tra gli altri, la distribuzione delle lezioni nella settimana, la gestione dei tempi morti degli studenti, le preferenze di insegnanti e classi, e le indisponibilità.
+
+
+\subsection{Examination Timetabling}
+
+Il problema dell'\textbf{Examination Timetabling (ETT)} riguarda la programmazione degli esami di un insieme di corsi universitari, evitando sovrapposizioni per gli studenti iscritti a più corsi e cercando di distribuire gli esami nel tempo in modo equo.\\
+
+Una delle prime formulazioni standardizzate del problema è l'\textbf{Uncapacitated Examination Timetabling (UETT)}\cite{Carter1996}. Essa rappresenta una versione semplificata in cui gli esami vengono modellati come nodi di un grafo, con archi che rappresentano conflitti tra esami (cioè studenti iscritti a entrambi). L’obiettivo è minimizzare la penalità associata alla vicinanza temporale degli esami per uno stesso studente. Non vengono considerati vincoli relativi alle aule o alle capacità, da cui il termine ``uncapacitated''.\\
+
+Una formulazione più realistica è stata introdotta nella competizione \textbf{ITC-2007}\cite{mccollum2007second} e si distingue per una rappresentazione molto più fedele delle esigenze pratiche. In questo caso, gli esami hanno una durata variabile, e i periodi e le aule possono avere penalità specifiche associate al loro utilizzo.\\
+
+Le caratteristiche principali di questa formulazione includono:
+
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Capacità delle aule limitata
+  \item Penalità per uso di aule o periodi sgraditi
+  \item Regole di precedenza tra esami
+  \item Penalità per esami troppo vicini per lo stesso studente
+  \item Penalità per esami nello stesso giorno
+\end{itemize}
+
+La funzione obiettivo che ne deriva è una combinazione pesata di penalità che può variare tra le istanze, riflettendo preferenze specifiche delle singole università. \\
+Questa formulazione rappresenta un passo avanti rispetto a UETT, offrendo una base più ricca per lo sviluppo di algoritmi robusti e applicabili in contesti reali.
+
+\subsection{University Course Timetabling}
+
+Il terzo e ultimo sottoinsieme riguarda il problema della \textbf{University Course Timetabling (CTT)}, ovvero la programmazione settimanale delle lezioni di un insieme di corsi universitari, evitando il più possibile la sovrapposizione degli insegnamenti dei corsi che condividono studenti.\\
+
+Una delle prime formulazioni consolidate è il \textbf{Post-Enrolment Course Timetabling (PE-CTT)}\cite{lewis2007post}. In questo modello gli studenti si iscrivono direttamente agli eventi (lezioni), violando i vincoli che impediscono la sovrapposizione degli eventi stessi. Oltre ai conflitti tra eventi, vengono considerate anche compatibilità tra eventi e aule, relazioni di precedenza tra eventi, e vincoli di indisponibilità.\\
+
+La funzione obiettivo penalizza:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Studenti che seguono un unico evento nella giornata
+  \item Studenti con troppe lezioni consecutive nello stesso giorno
+  \item Eventi collocati nell’ultima fascia oraria della giornata \\
+\end{itemize}
+
+
+Un’altra formulazione rilevante è la \textbf{Curriculum-Based Course Timetabling (CB-CTT)}\cite{DiGaspero2003}, che si differenzia da PE-CTT in quanto i conflitti non derivano dalle iscrizioni individuali degli studenti, ma da insiemi predefiniti di corsi chiamati ``curricula''. Ogni corso è composto da un certo numero di lezioni che devono essere distribuite su più giorni e assegnate ad aule compatibili.\\
+
+La funzione obiettivo penalizza:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Aule con capacità inferiore al numero di studenti
+  \item Lezioni non distribuite su un numero minimo di giorni
+  \item Lezioni isolate nel curriculum
+  \item Cambi di aula per le lezioni dello stesso corso
+\end{itemize}
+
+Infine, una formulazione più avanzata è quella proposta nella competizione \textbf{ITC-2019} \cite{Muller2018}, che integra anche il problema dello \textit{student sectioning}. Ogni corso è suddiviso in classi e configurazioni, e gli studenti sono assegnati a specifiche configurazioni. Le lezioni possono avere orari e aule differenti durante le varie settimane del semestre, aumentando il realismo della modellazione.\\
+
+Questa formulazione consente una maggiore flessibilità, includendo anche:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+  \item Vincoli settimanali variabili
+  \item Periodi di durata flessibile
+  \item Penalità associate a periodi, aule e sovrapposizioni
+\end{itemize}
+
+La formulazione ITC-2019 rappresenta un’evoluzione significativa, in quanto cerca di colmare il divario tra problemi teorici e situazioni reali complesse delle università moderne.\\ \\
+In questo elaborato si andrà ad utilizzare e modificare le formulazioni sopracitate per implementare e testare le capacità di un risolutore MIP con istanze reali e verosimili.
+
+

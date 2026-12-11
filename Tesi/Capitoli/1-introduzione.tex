@@ -1,0 +1,26 @@
+\chapter{Introduzione}
+
+Il problema della pianificazione degli orari accademici (\emph{academic timetabling}) rappresenta una sfida classica della ricerca operativa: richiede di assegnare lezioni a intervalli temporali e aule disponibili rispettando vincoli rigidi (assenza di sovrapposizioni, capacità delle aule, rispetto dei programmi d'insegnamento, ecc.) e di ottimizzare preferenze di carattere pratico o pedagogico (distribuzione delle lezioni nella settimana, preferenze sugli orari dei professori e  sulle aule d'insegnamento\dots). Questo insieme di vincoli e obiettivi rende il problema intrinsecamente complesso e, nella pratica, di rilevante impatto organizzativo per i dipartimenti universitari. La presente tesi si inserisce in questo contesto proponendo e studiando un approccio basato sulla \emph{Programmazione Lineare Intera} (MIP) per il timetabling accademico, con implementazione sperimentale e analisi delle prestazioni su istanze reali e di benchmark.
+
+L’obiettivo principale del lavoro è duplice: da un lato progettare una formulazione matematica che catturi in modo esatto i vincoli rigidi necessari per generare orari utilizzabili (variabili binarie che modellano l’assegnazione di sezioni a giorni/ore/aule, vincoli di non sovrapposizione per gruppi e docenti, controllo delle capienze, ecc.); dall’altro integrare nel modello vincoli ``morbidi'' (\emph{soft constraints}) opportunamente penalizzati nella funzione obiettivo in modo da bilanciare qualità organizzativa e fattibilità. La formulazione è quindi pensata per essere sia esaustiva dal punto di vista modellistico sia compatibile con l’uso di un risolutore MIP commerciale o accademico. L’intero modello è stato implementato in Python sfruttando l’interfaccia \texttt{PySCIPopt} e valutato sperimentalmente su un set di istanze standard e reali, analizzando qualità delle soluzioni e tempi di soluzione.
+
+Dal punto di vista scientifico, la tesi si colloca in prossimità delle formulazioni note in letteratura privilegiando un approccio MIP che permette di sfruttare forti rilassamenti lineari, tecniche di \emph{presolving} e meccanismi di \emph{branch-and-cut} integrati nei solver. Questo consente di analizzare sia casi in cui il rilassamento è sufficientemente restrittivo da raggiungere ottimi rapidamente, sia casi più difficili che richiedono una ricerca di enumerazione più estesa. L’analisi sperimentale riporta per ciascuna istanza indicatori come tempo di soluzione, numero di nodi esplorati e gap di ottimalità.
+
+I contributi principali di questo lavoro sono:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+    \item una formulazione MIP per il timetabling accademico che bilancia vincoli rigidi e penalità per vincoli morbidi;
+    \item un’implementazione in Python utilizzando \texttt{PySCIPopt}, con attenzione al mapping efficiente tra struttura dei dati (sezioni, gruppi, aule, docenti, slot) e variabili binarie del modello;
+    \item un set di sperimentazioni su istanze eterogenee con analisi critica dei risultati (tempo, nodi, gap, saturazione delle aule), evidenziando punti di forza e limiti dell’approccio.
+\end{itemize}
+\medskip
+La struttura della tesi è la seguente:
+\begin{itemize}
+    \item \textbf{Capitolo 2}: fornisce nozioni teoriche necessarie (PL intera, metodi di risoluzione, panoramica sulle varianti di timetabling).
+    \item \textbf{Capitolo 3}: descrive il progetto e la rappresentazione delle entità del dominio (giorni/slot, aule, corsi, gruppi, sezioni).
+    \item \textbf{Capitolo 4}: presenta la formulazione matematica completa (insiemi, variabili, vincoli rigidi e morbidi, funzione obiettivo).
+    \item \textbf{Capitolo 5}: documenta l'implementazione e le sperimentazioni (hardware/software, dataset, risultati).
+    \item \textbf{Capitolo 6}: conclude con osservazioni critiche e possibili sviluppi futuri.
+\end{itemize}
+
+In chiusura, questo capitolo introduce il problema, motiva la scelta di un approccio MIP e delinea i risultati attesi: fornire uno strumento modellistico robusto e valutato empiricamente che possa servire come base per lavori futuri.
+

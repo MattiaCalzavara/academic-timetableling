@@ -1,0 +1,30 @@
+\chapter{Conclusioni}
+
+In questo lavoro abbiamo affrontato il problema del timetabling accademico adottando una formulazione di \textbf{Programmazione Lineare Intera (MIP)} e realizzandone una prototipazione in \textbf{Python} mediante l'interfaccia \textbf{PySCIPopt}. L'obiettivo è stato progettare un modello chiaro, modulare e sufficientemente espressivo da catturare i vincoli rigidi tipici (assenza di sovrapposizioni, compatibilità aule-sezioni, rispetto delle capienze, assegnazione di gruppi e docenti) e, contemporaneamente, da poter gestire vincoli morbidi opportunamente penalizzati nella funzione obiettivo (indisponibilità, preferenze d'aula, distribuzione delle lezioni sui giorni).
+
+La trattazione ha coperto la definizione degli insiemi, la scelta delle variabili binarie e di supporto, l'enunciazione dei vincoli rigidi e delle strutture di penalizzazione per le violazioni controllate, nonché la realizzazione di una pipeline sperimentale per valutare il comportamento del modello su un insieme di 49 istanze eterogenee. L'implementazione ha curato il mapping fra dati e variabili, includendo semplici tecniche di pre-processing utili a limitare lo spazio di ricerca e facilitare il lavoro del risolutore.
+
+Dal punto di vista sperimentale, il modello si è dimostrato \textbf{efficace e praticabile} in molti casi: su 49 istanze testate, 38 sono state risolte all'ottimo (pari al \textbf{77,55\%}) entro il time limit fissato di un'ora. In numerose istanze il rilassamento lineare si è rivelato sufficientemente forte da fornire bound utili e limitare l'esplorazione dell'albero di ricerca; le tecniche di presolving del solver hanno inoltre permesso di identificare rapidamente istanze inconsistenti. Per le istanze più ostiche, tuttavia, il numero di nodi esplorati e i tempi di calcolo sono cresciuti in modo sensibile e, in alcuni casi, si è raggiunto il limite di tempo o la saturazione della memoria RAM.
+
+I principali contributi di questa tesi sono:
+\begin{itemize}
+  \item Una \textbf{formulazione MIP completa e modulare} che bilancia vincoli rigidi e penalità per vincoli morbidi, agevole da estendere a nuove regole.
+  \item Un'\textbf{implementazione open-source} in Python/PySCIPopt che facilita il passaggio dai dati al modello e rende riproducibili le sperimentazioni.
+  \item Una \textbf{valutazione sperimentale} su 49 istanze che mette in luce punti di forza (rilassamento lineare robusto, efficacia del presolving) e limiti (scalabilità su istanze molto grandi).
+\end{itemize}
+
+Non mancano i limiti: la scalabilità rimane la principale criticità, istanze di grandi dimensioni possono richiedere risorse (tempo e memoria) non praticabili con hardware ordinario e le prestazioni dipendono in misura rilevante dalle capacità di presolving, cutting e dalle scelte di parametrizzazione del solver impiegato (qui SCIP). Inoltre, alcune caratteristiche realistiche sono state semplificate o omesse (ad es. regole complesse di insegnamento alternato, disponibilità dinamiche estese, preferenze studentesche granulari); l'integrazione di tali aspetti richiederà ulteriori scelte modellistiche e valutazioni empiriche.
+
+\section*{Sviluppi Futuri}
+
+Le prospettive per sviluppi futuri sono molteplici e toccano aspetti teorici e applicativi. Tra le direzioni più promettenti segnalo:
+\begin{itemize}
+  \item L'esplorazione di \textbf{approcci ibridi} che combinino MIP e meta-euristiche per ottenere soluzioni di alta qualità in tempi contenuti su istanze di grandi dimensioni;
+  \item Altre tecniche di \textbf{riduzione del problema}, quali il clustering di sezioni o l'aggregazione temporale, per contenere la complessità prima della fase di ottimizzazione;
+  \item Sperimentazioni con \textbf{configurazioni multi-thread}, solver commerciali ed hardware più performante per valutare i guadagni in termini di tempo e qualità delle soluzioni in un contesto operativo realistico;
+  \item L'estensione della modellazione per includere vincoli avanzati (rotazioni didattiche, vincoli di transizione tra aule, preferenze individuali) e l'analisi del loro impatto su bound e struttura dell'albero di ricerca;
+  \item Lo sviluppo di una \textbf{interfaccia operativa} (GUI) che permetta agli utilizzatori di visualizzare i trade-off, intervenire manualmente sulle criticità e integrare l'ottimizzazione nei processi amministrativi.
+\end{itemize}
+
+In conclusione, il lavoro dimostra che un approccio MIP, se ben modellato e supportato da scelte implementative oculate, rappresenta una soluzione valida e pratica per il timetabling accademico in numerosi scenari realistici. Le sperimentazioni evidenziano la qualità del rilassamento lineare e l'adattabilità del modello, ma segnalano altresì le aree in cui intervenire per migliorarne scalabilità e robustezza; in particolare, l'uso di hardware più performante e di risolutori multi-thread unito all'integrazione con tecniche ibride e misure di riduzione appare la strada più promettente per estendere l'applicabilità a contesti dipartimentali su larga scala.
+

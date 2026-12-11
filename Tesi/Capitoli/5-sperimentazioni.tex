@@ -1,0 +1,139 @@
+\chapter{Sperimentazioni}
+
+Per valutare le prestazioni del modello si è deciso di confrontare il tempo impiegato per la risoluzione dell'istanza con il numero di nodi creato dal risolutore e vari parametri per stimare la dimensione del problema.
+Il dataset a disposizione presenta sia casi tratti dalla realtà sia istanze generate di dimensione variabile.
+\section{Hardware}
+Tutti i test sono stati eseguiti in modo sequenziale sullo stesso computer con le seguenti componentistiche:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+    \item CPU: Intel Core i5-8500 (dotato di dissipatore a liquido)
+    \item memoria RAM: 16GB DDR4
+    \item GPU: NVidia GEFORCE GTX 1060 6GB
+\end{itemize}
+Il pc durante tutti i test ha girato su sistema operativo Windows 11 Pro.
+
+\section{Software}
+Per il lato software si è deciso di implementare l’intero modello nel linguaggio di programmazione Python (versione 3.9.1), supportato dal package \texttt{PySCIPopt} (versione 5.4.1).
+
+\subsection{Python}
+Si è scelto Python in quanto linguaggio ampiamente utilizzato in ambito scientifico e ingegneristico. Sebbene sia interpretato e ad alto livello offre strumenti potenti per l’analisi numerica, l’ottimizzazione e la visualizzazione dei dati. In particolare, la sua interoperabilità con librerie scritte in C e C++ permette di combinare facilità d’uso e alte prestazioni.\\
+
+Il codice relativo all'implementazione è disponibile su https://github.com/MattiaCalzavara/academic-timetableling
+\subsection{PySCIPopt}
+
+\texttt{PySCIPopt} è un’interfaccia Python per il solver SCIP (Solving Constraint Integer Programs), uno dei risolutori più diffusi e performanti a livello accademico sia per problemi di Programmazione Lineare Intera (MILP), sia per problemi di Programmazione Non Lineare Intera (MINLP). SCIP è un progetto open source, sviluppato principalmente presso lo Zuse Institute Berlin (ZIB), e distribuito sotto licenza non commerciale (ZIB Academic License). È scritto in linguaggio C e, nella sua configurazione standard, utilizza un approccio single–threaded eseguendo tutte le fasi della risoluzione su un singolo core di calcolo. \\Questo lo rende particolarmente prevedibile in termini di gestione delle risorse, seppur con un potenziale impatto sui tempi di calcolo rispetto a solver multi-threaded. \\
+
+Dal punto di vista implementativo di PySCIPopt agisce come un collegamento tra Python e SCIP: le istruzioni scritte in Python vengono tradotte in chiamate a funzioni C tramite un’API di basso livello.
+All'avvio dello script viene istanziato un modello con variabili, vincoli e funzione obiettivo scritti nel codice. PySCIPopt converte le strutture dati Python in formati interni a SCIP ottimizzati per poi avviare gli algoritmi di risoluzione come il branch-and-bound ed il branch-and-cut, applicando anche tecniche avanzate di presoluzione, riduzione del problema e generazione di tagli.
+Infine a calcolo terminato, il modello in Python accede direttamente alla soluzione e alle informazioni del log di esecuzione.\\
+
+
+\section{Il Dataset}
+Le istanze del problema sono descritte attraverso file con estensione \texttt{.ectt}, una versione estesa del formato \texttt{.ctt} (\textit{course timetabling}), sviluppato appositamente per la rappresentazione di problemi di orario accademico.  
+Ogni file segue una struttura ben definita, che inizia con una sezione introduttiva contenente le informazioni generali sull’istanza, quali:
+\begin{itemize}[topsep=0pt, itemsep=0pt, parsep=0pt]
+    \item il nome dell’istanza,
+    \item il numero di corsi e di stanze,
+    \item il numero di orari disponibili, suddivisi in giorni e fasce orarie,
+    \item il numero di gruppi (curricula),
+    \item il numero massimo e minimo di lezioni giornaliere (dato non considerato nel nostro modello),
+    \item il numero di preferenze relative ai corsi e alle stanze.
+\end{itemize}
+
+Dopo questa parte introduttiva, il file prosegue con la descrizione dettagliata dei diversi elementi del problema: corsi, docenti, stanze, gruppi, preferenze sui corsi e preferenze sulle stanze.  
+
+A titolo esemplificativo, si riporta di seguito la struttura del file \texttt{esempio.ectt}:
+\begin{Verbatim}[fontsize=\footnotesize,baselinestretch=0.9,frame=single,numbers=left,breaklines=true]
+Name: Nome istanza
+Courses: #
+Rooms: #
+Days: #
+Periods_per_day: #
+Curricula: #
+Min_Max_Daily_Lectures: # # *
+UnavailabilityConstraints: #
+RoomConstraints: #
+
+COURSES:
+name(c) name(p) periods(c) spread_in(c) cap(s) stabilità*
+...
+
+ROOMS:
+number(r) cap(r) type(r)
+
+CURRICULA:
+id(g) #corsi_nel_curriculum name(c1) name(c2) ...
+...
+
+UNAVAILABILITY_CONSTRAINTS:
+name(c1) #giorno #ora
+...
+
+ROOM_CONSTRAINTS:
+name(c) number(r)
+...
+
+END.
+\end{Verbatim}
+\noindent *Vincolo non considerato nel modello sviluppato. \\ 
+
+Si osservi che, a causa del formato con cui i dati sono forniti, non tutti i vincoli risultano effettivamente utilizzabili. Nell’implementazione tali vincoli vengono impostati a valori di default, in modo da non influire sulla formulazione del modello.
+
+\section{Soluzioni}
+Ogni istanza testata, se risolvibile, restituisce un orario dipartimentale coerente e funzionante.
+Attraverso un semplice uso della libreria \texttt{PandasGUI} si può rappresentare ciascuna soluzione nel modo più appopriato, queste infatti sono fornite da \texttt{PySCIPopt} sotto forma di tensori di rango massimo 4. \
+Di seguito viene riportata la rappresentazione della soluzione di un istanza d'esempio attraverso diverse modalità al fine di evidenziarne specifiche caratteristiche:\\
+
+\begin{figure}[H]
+    \centering
+    \caption{Assegnazione stanze dell'istanza d’esempio.}
+    \includegraphics[width=\linewidth]{Immagini/orariototale.png}
+    
+\end{figure}
+
+
+Come si può notare, diversi slot orari rimangono vuoti in quanto l’orario non è saturo. Ciò significa che, pur avendo a disposizione un numero sufficiente di stanze e docenti, non tutte le risorse vengono impiegate in ogni fascia oraria. Inoltre, si osserva che più gruppi tengono lezione nella stessa aula: ciò accade grazie ai vincoli che consentono di unire più gruppi in un'unica sezione quando la capacità della stanza lo permette.
+
+L’immagine seguente mostra invece, per questioni di impaginamento, la programmazione relativa al primo giorno della stessa soluzione. In particolare, la tabella a sinistra riporta l’associazione tra corsi, professori e stanze, mentre quella a destra evidenzia la distribuzione dei professori nelle varie sezioni e nelle rispettive aule. Anche in questa rappresentazione si conferma come l’orario non sia completamente saturo.\\\\\\
+
+\begin{figure}[H]
+    \centering
+    \caption{Programmazione materie e distribuzione professori nel primo giorno dell'istanza d’esempio.}    
+    \includegraphics[width=\linewidth]{Immagini/orario1giorno.png}
+     
+\end{figure}
+
+Complessivamente, si osserva come l’orario generato rispetti i vincoli fondamentali, quali l’assenza di sovrapposizioni e la coerenza nelle assegnazioni. Inoltre, nel caso esposto, emergono proprietà desiderabili inaspettate come la compattezza logistica nell’assegnazione dei professori: in più situazioni, infatti, il risolutore ha scelto di collocare lo stesso docente in aule vicine o ricorrenti, riducendo così la complessità organizzativa e rendendo la soluzione più facilmente gestibile.
+ 
+
+\section{Analisi dei risultati}
+
+Il modello è stato testato su un totale di 49 istanze. Erano disponibili ulteriori file di dimensioni considerevoli, ma si è scelto di non includerli nelle sperimentazioni poiché, a causa della memoria RAM limitata, il programma andava in crash ancora prima delle chiamate a funzione di \texttt{PySCIPopt}.  
+
+Per ogni esecuzione è stato fissato un \textit{time limit} pari a un’ora. Qualora tale limite venga raggiunto, il risolutore interrompe il processo restituendo la migliore soluzione trovata insieme al valore del \textit{gap} rispetto all’ottimo.\
+
+\rule{\linewidth}{0.4pt}
+\vspace{0.5em}
+\textit{Tabella 1} Risultati delle sperimentazioni e caratteristiche delle istanze.
+
+\vspace{0.5em}
+\textbf{Definizione dei Simboli:} \textbf{T-S}: Tempo di soluzione; \textbf{N}: Nodi dell'albero di risoluzione; \textbf{Gap}: Ottimalità del risultato; \textbf{SF}: Soluzioni trovate; \textbf{C}: Corsi; \textbf{L}: Lezioni; \textbf{R}: Stanze; \textbf{T}: Somma degli orari settimanali; \textbf{G}: Gruppi; \textbf{P}: Professori; \textbf{RO}: Indice di riempimento delle stanze.
+% Tabella dal CSV che può andare su più pagine
+\csvreader[
+    separator=semicolon,
+    longtable=|c|r|r|r|r|c|r|r|r|r|r|r|r|, % Tutte le 13 colonne allineate a destra ('r')
+    table head=\hline Istanza & T-S & N & Gap & SF & ST & C & L & R & T & G & P & RO \\ \hline\endhead,
+    late after line=\\\hline
+]{Capitoli/excell/tab3.csv}{}%
+{\csvcoli & \csvcolii & \csvcoliii & \csvcoliv & \csvcolv & \csvcolvi & \csvcolvii & \csvcolviii & \csvcolix & \csvcolx & \csvcolxi & \csvcolxii & \csvcolxiii}
+
+Dall’analisi dei dati si osserva che 38 delle 49 istanze totali sono state risolte all’ottimo (Gap = 0), pari al 77,55\% dei casi. Inoltre, 33 istanze sono state risolte con un numero di nodi $N \leq 5$, a conferma che nella maggior parte delle situazioni il rilassamento è piuttosto forte. Vi sono tuttavia alcune istanze che richiedono un’enumerazione più ampia: in questi casi il numero di nodi cresce sensibilmente e, coerentemente, anche il tempo di risoluzione risulta maggiore.\
+
+Il \textit{time limit} è stato raggiunto in 4 istanze. In tali casi il \textit{gap} è risultato generalmente contenuto, con una mediana pari a 0,11, ad eccezione dell’istanza EA07 che ha mostrato valori più elevati. Ne consegue che, pur in presenza di interruzione, la qualità delle soluzioni è in media \textit{near-optimal}, sebbene non uniformemente garantita.\
+
+Infine, in 7 istanze il problema è risultato irrisolvibile; in 6 di esse SCIP ha interrotto l’elaborazione a tempo zero, probabilmente grazie alle procedure di presolving che hanno rilevato immediatamente l’inconsistenza del modello. Va inoltre sottolineato che le istanze considerate coincidono con quelle utilizzate negli articoli di riferimento, dove il vincolo sulla capacità delle stanze era modellato in forma morbida, mentre in questo studio è stato imposto come vincolo duro. È plausibile che proprio questa differenza abbia reso alcune istanze non risolvibili.
+
+
+ 
+
+
+
